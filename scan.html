@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>QR Exit Scanner</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body {
+  text-align: center;
+  font-family: Arial;
+  background: #f4f6f9;
+}
+
+#reader {
+  width: 300px;
+  margin: auto;
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🚪 Exit QR Scanner</h2>
+
+<div id="reader"></div>
+
+<div id="result">Waiting for scan...</div>
+
+<script>
+
+function onScanSuccess(decodedText) {
+
+  document.getElementById("result").innerText = "Sending scan to gate...";
+
+  fetch("submit_exit_qr.php", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'data=' + encodeURIComponent(decodedText)
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === "ok") {
+      document.getElementById("result").innerHTML = "✅ Sent to gate. Please wait for exit.";
+      document.getElementById("result").style.color = "green";
+    } else {
+      document.getElementById("result").innerHTML = "❌ " + (data.message || "Scan failed");
+      document.getElementById("result").style.color = "red";
+    }
+  })
+  .catch(() => {
+    document.getElementById("result").innerHTML = "❌ Network error";
+    document.getElementById("result").style.color = "red";
+  });
+
+}
+
+let scanner = new Html5QrcodeScanner(
+  "reader",
+  { fps: 10, qrbox: 250 }
+);
+
+scanner.render(onScanSuccess);
+
+</script>
+
+</body>
+</html>
